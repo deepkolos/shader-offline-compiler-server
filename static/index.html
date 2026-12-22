@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shader Offline Compiler · 着色器分析</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <a class="brand" href="/">◈ <span>Shader Offline Compiler</span></a>
+        <nav><a href="/api.html">API 文档 ↗</a><a href="/api/v1/openapi.json">OpenAPI</a></nav>
+      </header>
+      <main>
+        <div
+          class="intro"><div><p class="eyebrow">GPU SHADER ANALYSIS</p><h1>把着色器成本看清楚。</h1><p class="muted">编译顶点与片段着色器，查看 GPU 指令、寄存器和性能报告。</p></div><span id="serviceStatus" class="badge" role="status">连接服务中…</span></div>
+        <form id="compileForm">
+          <section class="panel config-panel" aria-label="编译配置">
+            <div
+              class="section-heading"><h2>01 <span>编译配置</span></h2><span id="compilerVersion" class="muted"></span></div>
+            <div id="compilerChoices" aria-label="GPU 厂商"></div>
+            <p id="capabilityMessage" class="notice" role="status">正在检测编译器运行环境…</p>
+            <div id="configuration" class="configuration">
+              <div
+                class="field"><label id="targetLabel" for="target">GPU 核心</label><select id="target" required></select></div>
+              <div
+                class="field"><label for="api">图形 API</label><select id="api" required></select></div>
+              <p id="inputFormat"
+                class="config-note">输入格式：GLSL 源代码<br>着色器阶段：Vertex + Fragment</p>
+            </div>
+          </section>
+          <section id="shaderSources" class="panel" aria-label="着色器源码">
+            <div
+              class="section-heading"><h2>02 <span>着色器源码</span></h2><button type="button" id="loadExample" class="text-button">载入当前 API 示例</button></div>
+            <div class="editors">
+              <div class="editor">
+                <div
+                  class="editor-heading"><label for="vertexCode">顶点着色器 <span>shader.vert</span></label><label class="file-button" for="vertexFile">导入文件<input type="file" id="vertexFile" accept=".vert,.glsl,.txt"></label></div>
+                <textarea id="vertexCode" required spellcheck="false"
+                  aria-describedby="sourceHint"></textarea>
+              </div>
+              <div class="editor">
+                <div
+                  class="editor-heading"><label for="fragmentCode">片段着色器 <span>shader.frag</span></label><label class="file-button" for="fragmentFile">导入文件<input type="file" id="fragmentFile" accept=".frag,.glsl,.txt"></label></div>
+                <textarea id="fragmentCode" required spellcheck="false"
+                  aria-describedby="sourceHint"></textarea>
+              </div>
+            </div>
+            <div
+              class="actions"><p id="sourceHint" class="muted">两段代码均为必填；默认入口点 main。</p><button id="compileButton" type="submit" class="primary" disabled>编译并分析 →</button></div>
+          </section>
+        </form>
+        <section class="panel results" aria-labelledby="resultsTitle">
+          <div
+            class="section-heading"><h2 id="resultsTitle">03 <span>分析结果</span></h2><button type="button" id="downloadResult" class="text-button" disabled>下载 JSON ↓</button></div>
+          <p id="resultStatus" role="status" aria-live="polite"
+            class="muted">提交着色器后，性能报告会显示在这里。</p>
+          <div id="result"></div>
+        </section>
+      </main>
+      <footer>Shader Offline Compiler <span>离线编译报告用于估算成本，实际性能请结合设备测量。</span></footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Shader Offline Compiler · GLSL API</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header
+        class="header"><a class="brand" href="/">◈ <span>Shader Offline Compiler</span></a><nav><a href="/">分析工作台</a><a href="/api/v1/openapi.json">OpenAPI ↗</a></nav></header>
+      <main class="docs">
+        <p class="eyebrow">GLSL API / V1</p>
+        <h1>GLSL 着色器编译 API</h1>
+        <p>接收 UTF-8 GLSL 顶点和片段源码，返回厂商离线分析报告。默认请求体限制 1 MiB、并发 2、编译进程超时 30 秒；实际值以 capabilities 为准。</p>
+        <section class="panel">
+          <h2>运行能力</h2>
+          <pre>GET /api/v1/capabilities
+GET /healthz
+GET /readyz</pre>
+          <p>capabilities 返回平台、各编译器 available/status/reason/version、apis、architectures 或 cores、defaultTarget 与限制。目标必须来自实际工具列表。安装、更换工具或修改配置后重启服务。readyz 在没有后端可用时返回 503。</p>
+        </section>
+        <section class="panel">
+          <h2>编译端点</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>端点</th>
+                <th>可选参数</th>
+                <th>报告</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>POST /api/v1/compile/mali</td>
+                <td>api: OpenGL ES / Vulkan；core: Mali 核心</td>
+                <td>VS / FS 原始 performance JSON</td>
+              </tr>
+              <tr>
+                <td>POST /api/v1/compile/adreno</td>
+                <td>api: OpenGLES；arch；entryPoint: main</td>
+                <td>output、statistics（VS / FS / BindingVS）</td>
+              </tr>
+              <tr>
+                <td>POST /api/v1/compile/amd</td>
+                <td>api: Vulkan；target: gfx 架构</td>
+                <td>ISA、寄存器/LDS、活跃寄存器、CFG</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>每个端点均要求非空字符串 vertexCode、fragmentCode。仅接收 GLSL；Vulkan 示例使用 #version 450。旧 POST /compile-mali 与 POST /compile 是兼容别名。未知字段、错误类型和不支持的目标/API 返回 400；不透传任意 CLI 参数。</p>
+        </section>
+        <section class="panel">
+          <h2>可直接运行的示例</h2>
+          <pre>curl http://localhost:8080/api/v1/compile/amd \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "vertexCode": "#version 450\nlayout(location=0) in vec3 p;\nvoid main(){gl_Position=vec4(p,1.0);}",
+    "fragmentCode": "#version 450\nlayout(location=0) out vec4 c;\nvoid main(){c=vec4(1.0);}",
+    "api": "Vulkan"
+  }'</pre>
+        </section>
+        <section class="panel">
+          <h2>响应与错误</h2>
+          <p>成功为 {success:true,message,result,requestId}；失败为 {success:false,message,error,errorCode,requestId}。X-Request-Id 用于关联错误。AMD 阶段报告包含 metrics 与 outputs，保留原始 ISA、寄存器或统计文本。</p>
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>errorCode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>400</td>
+                <td>INVALID_JSON / INVALID_REQUEST</td>
+              </tr>
+              <tr>
+                <td>404 / 405</td>
+                <td>NOT_FOUND / METHOD_NOT_ALLOWED</td>
+              </tr>
+              <tr>
+                <td>413 / 415</td>
+                <td>PAYLOAD_TOO_LARGE / UNSUPPORTED_MEDIA_TYPE</td>
+              </tr>
+              <tr>
+                <td>422</td>
+                <td>COMPILE_FAILED</td>
+              </tr>
+              <tr>
+                <td>429</td>
+                <td>SERVER_BUSY，附 Retry-After</td>
+              </tr>
+              <tr>
+                <td>502</td>
+                <td>COMPILER_ERROR / OUTPUT_TOO_LARGE</td>
+              </tr>
+              <tr>
+                <td>503</td>
+                <td>COMPILER_UNAVAILABLE</td>
+              </tr>
+              <tr>
+                <td>504</td>
+                <td>COMPILE_TIMEOUT</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>未启用的后端、其他语言与设备捕获路径已移除，返回 404。跨域通过 CORS_ORIGINS 配置允许的来源。完整契约见 <a href="/api/v1/openapi.json">OpenAPI JSON</a>。</p>
+        </section>
+      </main>
+      <footer>Shader Offline Compiler <span>GLSL API v1</span></footer>
+    </div>
+  </body>
+</html>

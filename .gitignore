@@ -1,0 +1,25 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and runtime output
+node_modules/
+artifacts/
+.deno/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Vendor tools are downloaded into the user cache; only documentation stays here.
+vendor/*
+!vendor/README.md

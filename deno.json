@@ -1,0 +1,40 @@
+{
+  "tasks": {
+    "start": "deno run --allow-net --allow-read --allow-write --allow-run --allow-env src/http-server.ts",
+    "dev": "deno run --watch --allow-net --allow-read --allow-write --allow-run --allow-env src/http-server.ts",
+    "test": "deno test --allow-read --allow-net --allow-write --allow-run --allow-env tests/",
+    "test:adreno": "deno test --allow-read --allow-net --allow-write --allow-run --allow-env tests/adreno.test.ts",
+    "test:parse": "deno test --allow-read --allow-net --allow-write --allow-run --allow-env tests/parse-adreno-output.test.ts",
+    "test:mali": "deno test --allow-read --allow-net --allow-write --allow-run --allow-env tests/mali.test.ts",
+    "check": "deno check src/http-server.ts && deno lint && deno fmt --check",
+    "install:mali": "python3 scripts/install-vendor-tools.py --vendor mali",
+    "install:amd": "python3 scripts/install-vendor-tools.py --vendor amd",
+    "install:vendors": "python3 scripts/install-vendor-tools.py --vendor all",
+    "test:installer": "python3 -m unittest discover -s tests -p '*_test.py'"
+  },
+  "fmt": {
+    "include": [
+      "src/**/*.ts",
+      "tests/**/*.ts",
+      "static/*",
+      "deno.json",
+      "README.md",
+      "compose*.yaml"
+    ],
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "singleQuote": true
+  },
+  "lint": {
+    "include": [
+      "src/**/*.ts",
+      "tests/**/*.ts",
+      "static/*.js"
+    ],
+    "rules": {
+      "exclude": [
+        "no-explicit-any"
+      ]
+    }
+  }
+}

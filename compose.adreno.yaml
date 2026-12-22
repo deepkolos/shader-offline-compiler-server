@@ -1,0 +1,16 @@
+services:
+  compiler:
+    build:
+      target: adreno
+    environment:
+      AOC_PATH: /opt/aoc/aoc.exe
+      WINEDEBUG: -all
+      WINEARCH: win64
+      WINEPREFIX: /home/deno/.wine
+    volumes:
+      - type: bind
+        source: ${AOC_DIR:?Set AOC_DIR to the directory containing the manually downloaded aoc.exe}
+        target: /opt/aoc
+        read_only: true
+        bind:
+          create_host_path: false

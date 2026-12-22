@@ -1,0 +1,29 @@
+services:
+  compiler:
+    platform: linux/amd64
+    build:
+      context: .
+      target: vendors
+      args:
+        DENO_IMAGE: ${DENO_IMAGE:-denoland/deno:debian-2.9.6}
+        VENDOR_BASE_IMAGE: ${VENDOR_BASE_IMAGE:-ubuntu:24.04}
+    ports:
+      - '${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080'
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      VENDOR_TOOLS_DIR: /opt/vendor-tools
+      COMPILE_TIMEOUT_MS: ${COMPILE_TIMEOUT_MS:-30000}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-1048576}
+      MAX_CONCURRENT_COMPILES: ${MAX_CONCURRENT_COMPILES:-2}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    volumes:
+      - type: bind
+        source: ${VENDOR_TOOLS_DIR:?Set VENDOR_TOOLS_DIR to the vendor tools cache directory}
+        target: /opt/vendor-tools
+        read_only: true
+        bind:
+          create_host_path: false
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
