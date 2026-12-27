@@ -19,6 +19,7 @@
       "static/*",
       "deno.json",
       "README.md",
+      "README.zh-CN.md",
       "compose*.yaml"
     ],
     "lineWidth": 100,
